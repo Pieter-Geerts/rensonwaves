@@ -21,6 +21,10 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN = "renson_waves"
 CONF_FAN_ROOM = "fan_room"
 FAN_ROOM_AUTO = "auto"
+CONF_BOOST_TIMEOUT = "boost_timeout"
+DEFAULT_BOOST_TIMEOUT = 900
+BOOST_TIMEOUT_MIN = 60
+BOOST_TIMEOUT_MAX = 86400
 
 
 class RensonWavesConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -266,6 +270,15 @@ class RensonWavesOptionsFlow(config_entries.OptionsFlow):
                 FAN_ROOM_AUTO,
             )
         )
+        try:
+            current_timeout = int(
+                self._config_entry.options.get(
+                    CONF_BOOST_TIMEOUT, DEFAULT_BOOST_TIMEOUT
+                )
+            )
+        except (TypeError, ValueError):
+            current_timeout = DEFAULT_BOOST_TIMEOUT
+
         rooms = await self._async_get_room_candidates()
         options = [FAN_ROOM_AUTO, *rooms]
 
@@ -282,7 +295,13 @@ class RensonWavesOptionsFlow(config_entries.OptionsFlow):
                         mode=selector.SelectSelectorMode.DROPDOWN,
                         translation_key=CONF_FAN_ROOM,
                     )
-                )
+                ),
+                vol.Optional(
+                    CONF_BOOST_TIMEOUT, default=current_timeout
+                ): vol.All(
+                    vol.Coerce(int),
+                    vol.Range(min=BOOST_TIMEOUT_MIN, max=BOOST_TIMEOUT_MAX),
+                ),
             }
         )
 

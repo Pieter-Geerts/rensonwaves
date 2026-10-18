@@ -18,6 +18,8 @@ from . import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 CONF_FAN_ROOM = "fan_room"
 FAN_ROOM_AUTO = "auto"
+CONF_BOOST_TIMEOUT = "boost_timeout"
+DEFAULT_BOOST_TIMEOUT = 900
 
 
 async def async_setup_entry(
@@ -99,17 +101,28 @@ class VentilationFan(CoordinatorEntity, FanEntity):
 
     @property
     def percentage(self) -> int | None:
-        """Return current percentage."""
+        """Return current percentage.
+
+        Device-reported pwm is a static config value, not the live duty cycle.
+        The actual speed is derived from flow_rate / nominal (0-200% on device),
+        then rescaled to HA's 0-100 range.
+        """
         actuators = self.coordinator.data.get("actuator", {})
         actuator = actuators.get(self.actuator_id, {})
         params = actuator.get("parameter", {})
-        pwm_value = params.get("pwm", {}).get("value", 0)
+        flow_rate = params.get("flow_rate", {}).get("value")
+        nominal = self.coordinator.data.get("decision_room", {}).get("nominal")
+
+        if flow_rate is None or nominal in (None, 0):
+            return None
+
         try:
-            pwm = int(float(pwm_value))
-        except Exception:
-            pwm = 0
-        # Ensure we return a 0-100 percentage
-        return max(0, min(100, pwm))
+            device_pct = float(flow_rate) / float(nominal) * 100.0
+            ha_pct = device_pct / 2.0
+        except (TypeError, ValueError, ZeroDivisionError):
+            return None
+
+        return max(0, min(100, int(round(ha_pct))))
 
     async def async_added_to_hass(self) -> None:
         """Log entity support on add for debugging."""
@@ -161,9 +174,11 @@ class VentilationFan(CoordinatorEntity, FanEntity):
             return
 
         room = self._resolve_room_identifier()
+        timeout = self._resolve_boost_timeout()
         result = await self.coordinator.async_set_room_boost(
             room=room,
             enable=True,
+            timeout=timeout,
         )
         if not result:
             raise HomeAssistantError(f"Failed to turn on fan for room '{room}'")
@@ -200,13 +215,27 @@ class VentilationFan(CoordinatorEntity, FanEntity):
         level = float(pct) * 2.0
 
         room = self._resolve_room_identifier()
+        timeout = self._resolve_boost_timeout()
         _LOGGER.debug(
-            "Setting fan for room '%s' to %s%% -> level=%s", room, pct, level
+            "Setting fan for room '%s' to %s%% -> level=%s timeout=%ss",
+            room,
+            pct,
+            level,
+            timeout,
         )
         result = await self.coordinator.async_set_room_boost(
-            room=room, enable=True, level=level
+            room=room, enable=True, level=level, timeout=timeout
         )
         if not result:
             raise HomeAssistantError(
                 f"Failed to set fan percentage for room '{room}' to {pct}%"
             )
+
+    def _resolve_boost_timeout(self) -> int:
+        """Resolve the boost timeout (seconds) from the options."""
+        try:
+            return int(
+                self._entry.options.get(CONF_BOOST_TIMEOUT, DEFAULT_BOOST_TIMEOUT)
+            )
+        except (TypeError, ValueError):
+            return DEFAULT_BOOST_TIMEOUT
