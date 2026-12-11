@@ -69,6 +69,10 @@ async def async_setup_entry(
                 entities.append(
                     SignalStrengthSensor(coordinator, entry, sensor_id, sensor_data)
                 )
+            elif sensor_type == "co2":
+                entities.append(
+                    CO2Sensor(coordinator, entry, sensor_id, sensor_data)
+                )
 
         # The WAVES API exposes the fan's current power draw as the actuator PWM
         # value. Only create the entity when that value is available.
@@ -254,6 +258,25 @@ class PressureSensor(RensonWavesSensorBase):
         params = sensor.get("parameter", {})
         pressure = params.get("pressure", {}).get("value")
         return float(pressure) if pressure is not None else None
+
+class CO2Sensor(RensonWavesSensorBase):
+    """CO2 sensor."""
+
+    _attr_device_class = SensorDeviceClass.CO2
+    # 2026.7 introduces UnitOfRatio.PARTS_PER_MILLION,
+    # which could be used instead of "ppm" in the future.
+    _attr_native_unit_of_measurement = "ppm"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_name = "CO2"
+
+    @property
+    def native_value(self) -> float | None:
+        """Return CO2 value."""
+        sensors = self.coordinator.data.get("sensor", {})
+        sensor = sensors.get(self.sensor_id, {})
+        params = sensor.get("parameter", {})
+        co2 = params.get("concentration", {}).get("value")
+        return float(co2) if co2 is not None else None
 
 
 class SignalStrengthSensor(RensonWavesSensorBase):

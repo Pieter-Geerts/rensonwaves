@@ -1,0 +1,222 @@
+[
+  {
+    "capture_note": "Live WAVES sensor response. Request hostname replaced with renson-waves.example; response body unchanged.",
+    "request": {
+      "method": "GET",
+      "url": "http://renson-waves.example:80/v1/constellation/sensor",
+      "host": "renson-waves.example",
+      "path": "/v1/constellation/sensor",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "timestamp": "2026-12-11T17:50:21.378036+01:00"
+    },
+    "response": {
+      "status_code": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "Content-Length": "1984"
+      },
+      "body": "{\"0\":{\"type\":\"temp\",\"name\":\"temp\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"temperature\":{\"unit\":\"deg C\",\"value\":21.7}}},\"1\":{\"type\":\"rh\",\"name\":\"rh\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"humidity\":{\"unit\":\"pct\",\"value\":54.0}}},\"2\":{\"type\":\"ah\",\"name\":\"ah\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"humidity\":{\"unit\":\"g/kg\",\"value\":10.3}}},\"3\":{\"type\":\"co2\",\"name\":\"co2\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"concentration\":{\"unit\":\"ppm\",\"value\":595.0},\"error_condition\":{\"unit\":\"\",\"value\":0.0},\"flash_error\":{\"unit\":\"\",\"value\":0.0},\"calibration_error\":{\"unit\":\"\",\"value\":0.0},\"correction_factor\":{\"unit\":\"\",\"value\":1.0},\"up_time\":{\"unit\":\"s\",\"value\":7789612.0},\"single_calibration\":{\"unit\":\"\",\"value\":0.0}}},\"4\":{\"type\":\"avoc\",\"name\":\"avoc\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"raw\":{\"unit\":\"ppm\",\"value\":22080.0}}},\"5\":{\"type\":\"press\",\"name\":\"press\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"pressure\":{\"unit\":\"Pa\",\"value\":2.6}}},\"6\":{\"type\":\"decision\",\"name\":\"decision\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"trigger\":{\"unit\":\"\",\"value\":\"None\"}}},\"8\":{\"type\":\"heap_info\",\"name\":\"heap_info\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"average_current_heap\":{\"unit\":\"\",\"value\":75678.0},\"max_current_heap\":{\"unit\":\"\",\"value\":76108.0},\"min_current_heap\":{\"unit\":\"\",\"value\":75488.0},\"absolute_minimum_heap\":{\"unit\":\"\",\"value\":51148.0},\"maximum_block_size\":{\"unit\":\"\",\"value\":65536.0}}},\"9\":{\"type\":\"rssi\",\"name\":\"rssi\",\"basic_id\":0,\"active\":true,\"device_type\":\"ESP\",\"device_id\":\"ESP\",\"room\":[0],\"parameter\":{\"rssi\":{\"unit\":\"dBm\",\"value\":-51.0},\"power_save_mode\":{\"unit\":\"\",\"value\":0.0}}}}",
+      "body_json": {
+        "0": {
+          "type": "temp",
+          "name": "temp",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "temperature": {
+              "unit": "deg C",
+              "value": 21.7
+            }
+          }
+        },
+        "1": {
+          "type": "rh",
+          "name": "rh",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "humidity": {
+              "unit": "pct",
+              "value": 54.0
+            }
+          }
+        },
+        "2": {
+          "type": "ah",
+          "name": "ah",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "humidity": {
+              "unit": "g/kg",
+              "value": 10.3
+            }
+          }
+        },
+        "3": {
+          "type": "co2",
+          "name": "co2",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "concentration": {
+              "unit": "ppm",
+              "value": 595.0
+            },
+            "error_condition": {
+              "unit": "",
+              "value": 0.0
+            },
+            "flash_error": {
+              "unit": "",
+              "value": 0.0
+            },
+            "calibration_error": {
+              "unit": "",
+              "value": 0.0
+            },
+            "correction_factor": {
+              "unit": "",
+              "value": 1.0
+            },
+            "up_time": {
+              "unit": "s",
+              "value": 7789612.0
+            },
+            "single_calibration": {
+              "unit": "",
+              "value": 0.0
+            }
+          }
+        },
+        "4": {
+          "type": "avoc",
+          "name": "avoc",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "raw": {
+              "unit": "ppm",
+              "value": 22080.0
+            }
+          }
+        },
+        "5": {
+          "type": "press",
+          "name": "press",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "pressure": {
+              "unit": "Pa",
+              "value": 2.6
+            }
+          }
+        },
+        "6": {
+          "type": "decision",
+          "name": "decision",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "trigger": {
+              "unit": "",
+              "value": "None"
+            }
+          }
+        },
+        "8": {
+          "type": "heap_info",
+          "name": "heap_info",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "average_current_heap": {
+              "unit": "",
+              "value": 75678.0
+            },
+            "max_current_heap": {
+              "unit": "",
+              "value": 76108.0
+            },
+            "min_current_heap": {
+              "unit": "",
+              "value": 75488.0
+            },
+            "absolute_minimum_heap": {
+              "unit": "",
+              "value": 51148.0
+            },
+            "maximum_block_size": {
+              "unit": "",
+              "value": 65536.0
+            }
+          }
+        },
+        "9": {
+          "type": "rssi",
+          "name": "rssi",
+          "basic_id": 0,
+          "active": true,
+          "device_type": "ESP",
+          "device_id": "ESP",
+          "room": [
+            0
+          ],
+          "parameter": {
+            "rssi": {
+              "unit": "dBm",
+              "value": -51.0
+            },
+            "power_save_mode": {
+              "unit": "",
+              "value": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+]
