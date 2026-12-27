@@ -70,19 +70,24 @@ async def async_setup_entry(
                     SignalStrengthSensor(coordinator, entry, sensor_id, sensor_data)
                 )
 
-        # The WAVES API exposes the fan's current power draw as the actuator PWM
-        # value. Only create the entity when that value is available.
+    # Fan actuator sensors
+    if coordinator.data:
         actuators = coordinator.data.get("actuator", {})
         for actuator_id, actuator_data in actuators.items():
             if not isinstance(actuator_data, dict):
                 continue
-            if (
-                actuator_data.get("type") == "ventilation fan"
-                and "pwm" in actuator_data.get("parameter", {})
-            ):
-                entities.append(
-                    FanPowerSensor(coordinator, entry, actuator_id, actuator_data)
+            if actuator_data.get("type") == "ventilation fan":
+                entities.extend(
+                    [
+                        FanFlowRateSensor(coordinator, entry, actuator_id),
+                        FanRpmSensor(coordinator, entry, actuator_id),
+                        FanInternalPercentageSensor(coordinator, entry, actuator_id),
+                    ]
                 )
+                if "pwm" in actuator_data.get("parameter", {}):
+                    entities.append(
+                        FanPowerSensor(coordinator, entry, actuator_id, actuator_data)
+                    )
 
     # Extra sensors from additional endpoints
     entities.extend(
@@ -99,7 +104,7 @@ async def async_setup_entry(
             BreezeTempThresholdSensor(coordinator, entry),
         ]
     )
-    
+
     async_add_entities(entities)
 
 
@@ -456,3 +461,111 @@ class BreezeTempThresholdSensor(RensonWavesExtraSensorBase):
     def native_value(self) -> float | None:
         value = self.coordinator.data.get("decision_breeze", {}).get("temp_threshold")
         return float(value) if value is not None else None
+
+
+class FanActuatorSensorBase(CoordinatorEntity, SensorEntity):
+    """Base class for sensors derived from a ventilation-fan actuator."""
+
+    _attr_has_entity_name = True
+
+    def __init__(
+        self,
+        coordinator: RensonWavesCoordinator,
+        entry: ConfigEntry,
+        actuator_id: str,
+        unique_key: str,
+    ) -> None:
+        super().__init__(coordinator)
+        self.actuator_id = actuator_id
+        serial = str(entry.data.get("serial", entry.entry_id))
+        self._attr_unique_id = f"{serial}_actuator_{actuator_id}_{unique_key}"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, serial)},
+            name=entry.title,
+            manufacturer="Renson",
+            model="WAVES",
+        )
+
+    def _get_actuator_param(self, key: str) -> Any:
+        actuators = self.coordinator.data.get("actuator", {})
+        actuator = actuators.get(self.actuator_id, {})
+        return actuator.get("parameter", {}).get(key, {}).get("value")
+
+
+class FanFlowRateSensor(FanActuatorSensorBase):
+    """Current ventilation flow rate (m³/h)."""
+
+    _attr_name = "Fan Flow Rate"
+    _attr_native_unit_of_measurement = "m³/h"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: RensonWavesCoordinator,
+        entry: ConfigEntry,
+        actuator_id: str,
+    ) -> None:
+        super().__init__(coordinator, entry, actuator_id, "fan_flow_rate")
+
+    @property
+    def native_value(self) -> int | None:
+        value = self._get_actuator_param("flow_rate")
+        try:
+            return int(round(float(value))) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+
+class FanRpmSensor(FanActuatorSensorBase):
+    """Current ventilation fan speed (rpm)."""
+
+    _attr_name = "Fan RPM"
+    _attr_native_unit_of_measurement = "rpm"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: RensonWavesCoordinator,
+        entry: ConfigEntry,
+        actuator_id: str,
+    ) -> None:
+        super().__init__(coordinator, entry, actuator_id, "fan_rpm")
+
+    @property
+    def native_value(self) -> int | None:
+        value = self._get_actuator_param("rpm")
+        try:
+            return int(round(float(value))) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+
+class FanInternalPercentageSensor(FanActuatorSensorBase):
+    """Current ventilation level as a percentage of nominal flow (0-200%).
+
+    Matches the value shown by the Renson app. The HA fan entity exposes the
+    same measurement rescaled to the 0-100 range.
+    """
+
+    _attr_name = "Fan Internal Percentage"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(
+        self,
+        coordinator: RensonWavesCoordinator,
+        entry: ConfigEntry,
+        actuator_id: str,
+    ) -> None:
+        super().__init__(coordinator, entry, actuator_id, "fan_internal_percentage")
+
+    @property
+    def native_value(self) -> int | None:
+        flow_rate = self._get_actuator_param("flow_rate")
+        nominal = self.coordinator.data.get("decision_room", {}).get("nominal")
+        if flow_rate is None or nominal in (None, 0):
+            return None
+        try:
+            return int(round(float(flow_rate) / float(nominal) * 100.0))
+        except (TypeError, ValueError, ZeroDivisionError):
+            return None

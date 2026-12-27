@@ -29,9 +29,10 @@
     "step": {
       "init": {
         "title": "Renson WAVES Options",
-        "description": "Choose how the fan target room should be resolved.",
+        "description": "Choose how the fan target room should be resolved and how long a boost should last when triggered from Home Assistant.",
         "data": {
-          "fan_room": "Fan room"
+          "fan_room": "Fan room",
+          "boost_timeout": "Boost timeout (seconds)"
         }
       }
     }
@@ -62,6 +63,15 @@
       },
       "rssi": {
         "name": "Signal Strength"
+      },
+      "fan_flow_rate": {
+        "name": "Fan Flow Rate"
+      },
+      "fan_rpm": {
+        "name": "Fan RPM"
+      },
+      "fan_internal_percentage": {
+        "name": "Fan Internal Percentage"
       }
     }
   }
